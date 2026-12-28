@@ -1,0 +1,8 @@
+{
+  "primary": "risk",
+  "alternative": "cost",
+  "quota": 50,
+  "seed": 42,
+  "model_sha256": "8fac02be32f84c9ef978a3c073e310cf9c976bfcd7f88f84ca6cfed450101669",
+  "validation_hits": 8
+}

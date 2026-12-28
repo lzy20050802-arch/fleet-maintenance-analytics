@@ -1,0 +1,86 @@
+{
+  "reference": "validation",
+  "comparison": "test",
+  "baseline": {
+    "vehicles": 5046,
+    "metrics": [
+      {
+        "field": "risk",
+        "reference_mean": 0.03512199101692466,
+        "current_mean": 0.03512199101692466,
+        "psi": 0.0,
+        "flag": "ok"
+      },
+      {
+        "field": "n_obs",
+        "reference_mean": 38.887633769322235,
+        "current_mean": 38.887633769322235,
+        "psi": 0.0,
+        "flag": "ok"
+      },
+      {
+        "field": "time_step",
+        "reference_mean": 191.14716607213637,
+        "current_mean": 191.14716607213637,
+        "psi": 0.0,
+        "flag": "ok"
+      },
+      {
+        "field": "missing",
+        "reference_mean": 0.0028669574050733254,
+        "current_mean": 0.0028669574050733254,
+        "psi": 0.0,
+        "flag": "ok"
+      }
+    ],
+    "performance": {
+      "urgent": 106,
+      "predicted": 177.22556667140185,
+      "k": 50,
+      "hits": 8,
+      "ap": 0.06105188512089802,
+      "brier": 0.020711587122310325
+    }
+  },
+  "replay": {
+    "vehicles": 5045,
+    "metrics": [
+      {
+        "field": "risk",
+        "reference_mean": 0.03512199101692466,
+        "current_mean": 0.025936287769501146,
+        "psi": 0.10994793775491637,
+        "flag": "ok"
+      },
+      {
+        "field": "n_obs",
+        "reference_mean": 38.887633769322235,
+        "current_mean": 39.27452923686818,
+        "psi": 0.0026304867846327546,
+        "flag": "ok"
+      },
+      {
+        "field": "time_step",
+        "reference_mean": 191.14716607213637,
+        "current_mean": 191.9670961347869,
+        "psi": 0.005586869095775697,
+        "flag": "ok"
+      },
+      {
+        "field": "missing",
+        "reference_mean": 0.0028669574050733254,
+        "current_mean": 0.003124262674331021,
+        "psi": 0.00034346366940943274,
+        "flag": "ok"
+      }
+    ],
+    "performance": {
+      "urgent": 101,
+      "predicted": 130.84857179713327,
+      "k": 50,
+      "hits": 7,
+      "ap": 0.056964795147957215,
+      "brier": 0.01952345472158928
+    }
+  }
+}

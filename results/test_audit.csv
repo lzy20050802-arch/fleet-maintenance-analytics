@@ -1,0 +1,2 @@
+records,vehicles,duplicates,bad_key,first_id,last_id,reset_rows,eligible_vehicles,cuts,overall_missing,gap_p10,gap_p50,gap_p90
+198140,5045,0,0,1,33638,0,5045,5045,0.003191730714694276,0.5999999999999943,4.400000000000006,7.400000000000006

@@ -1,0 +1,38 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FleetCare · 检修名额与风险排序</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f1;color:#153a3d;font:15px/1.6 "Microsoft YaHei",sans-serif}main{width:min(100% - 32px,1000px);margin:30px auto}header,.controls,.row{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+header{border-bottom:1px solid #cad6d0;padding-bottom:14px;color:#306766}header b{font:700 20px Arial;letter-spacing:.04em}small,p{color:#526968}
+h1{font-size:clamp(22px,4vw,34px);margin:20px 0 0}p{margin:5px 0 15px}section{border-radius:16px;background:#fff;border:1px solid #dce2dc;padding:clamp(14px,3vw,26px)}
+.controls{margin-bottom:20px}button,select{background:white;border:1px solid #bfcfca;border-radius:8px;padding:7px 12px;color:#214947;cursor:pointer;font:inherit}
+button[aria-pressed=true]{background:#163e40;color:white}input{accent-color:#007d72;min-width:140px;flex:1}output{font:bold 24px Arial;color:#067467}
+.row>div{flex:1;min-width:130px;background:#f5f8f6;padding:12px 16px;border-radius:10px}strong{display:block;font:600 30px/1.35 Arial}
+svg{width:100%;height:auto;display:block;margin-top:10px}svg text{font:15px Arial;fill:#536a6c}.teal{color:#008379}.slate{color:#566b9a}
+aside{border-left:4px solid #d68d31;background:#fbf6ec;padding:14px 18px;margin:18px 0}a{color:#00675e;text-underline-offset:4px}footer{font-size:13px;color:#485d5b}button:hover{border-color:#008379}
+</style><main><header><b>FleetCare <span class="teal">/ 02</span></b><select id="split" aria-label="回测批次"><option value="test">测试集复测</option><option value="validation">验证集选型</option></select></header>
+<h1>相同的检修名额，哪版能多找到紧急车？</h1>
+<p id="context"></p>
+<section>
+<div class="controls"><label for="k">名额　<output id="quota">50</output></label><input id="k" type="range" min="1" max="200" value="50"><div id="quick"><button>20</button> <button>50</button> <button>70</button> <button>100</button> <button>200</button></div></div>
+<div class="row"><div class="slate">V1 命中<strong id="a"></strong></div><div class="teal">V2 命中<strong id="b"></strong></div><div>命中差 V2 − V1<strong id="delta"></strong></div><div>两份名单重合<strong id="same"></strong></div></div>
+<svg id="plot" viewBox="0 0 840 295" aria-label="从 1 到 200 个名额的累计命中车辆数" role="img"></svg>
+<div id="note" aria-live="polite"></div>
+</section>
+<aside><b>主场景仍用 V1</b>　50 个名额下，两版在测试批次各命中 7 辆。按车配对重抽 2,000 次，命中差的 95% 区间为 −6 至 5 辆。V2 尚未达到更换条件。</aside>
+<footer>V1 将第 3、4 类概率相加，V2 直接预测进入这两个窗口的风险。两版都按风险取前 K 辆，未使用代价排序。验证集参与校准和选型，测试集曾用于 V1 评估。<br>
+<a href="../results/v2/capacity.csv">名额对照表</a>　<a href="../results/v2/review50.csv">V2 固定 50 辆复核名单</a>　<a href="../results/v2/intervals.csv">差值区间</a></footer>
+</main><script>
+const values=__VALUES__,el=id=>document.getElementById(id),buttons=document.querySelectorAll('button');
+function draw(){
+const q=+el('k').value,d=values[el('split').value],a=d.lines[0][q],b=d.lines[1][q],m=Math.ceil(Math.max(...d.lines.map(r=>r[200]))/5)*5;
+el('quota').textContent=q;el('context').textContent=d.n.toLocaleString()+' 辆车中有 '+d.urgent+' 辆紧急车。拖动滑块或选择常用名额，查看两版风险排序的差异。';
+el('a').textContent=a;el('b').textContent=b;el('delta').textContent=(b>a?'+':'')+(b-a);el('same').textContent=d.overlap[q]+' / '+q;
+buttons.forEach(btn=>btn.setAttribute('aria-pressed',Number(btn.textContent)===q));
+const x=i=>48+3.8*i,y=v=>248-222*v/m;let svg='';
+for(let j=0;j<=m;j+=5){svg+='<path d="M48 '+y(j)+'H808" stroke="#e2e9e6"/><text x="34" text-anchor="end" y="'+(y(j)+5)+'">'+j+'</text>'}
+for(let j=0;j<=200;j+=25)svg+='<text text-anchor="middle" x="'+x(j)+'" y="275">'+j+'</text>';
+svg+='<path d="M'+x(q)+' 18V248" stroke="#bd761c" stroke-dasharray="4 4"/>';
+d.lines.forEach((r,i)=>{let color=['#566b9a','#008379'][i],p='M48 248';for(let j=1;j<=200;j++)p+='H'+x(j)+'V'+y(r[j]);svg+='<path fill="none" stroke="'+color+'" stroke-width="3" d="'+p+'"/><circle cx="'+x(q)+'" cy="'+y(r[q])+'" r="5" fill="'+color+'"/>'});
+el('plot').innerHTML=svg;
+el('note').textContent='横轴为名额，纵轴为累计命中数。当前 V2 名单精确率 '+(100*b/q).toFixed(1)+'%，紧急车覆盖率 '+(100*b/d.urgent).toFixed(1)+'%，漏掉 '+(d.urgent-b)+' 辆。'}
+el('k').oninput=el('split').onchange=draw;buttons.forEach(btn=>btn.onclick=()=>{el('k').value=btn.textContent;draw()});draw();
+</script></html>

@@ -1,0 +1,23 @@
+{
+  "primary": "binary_12_units",
+  "selected": [
+    "recent"
+  ],
+  "model_sha256": "e9a153d4a084f02030402e638833cb9c0bd73f753c1053caa1264188e499d7ab",
+  "validation_vehicles": 5046,
+  "calibration": "Platt on validation margins",
+  "capacity": 50,
+  "utility": "0.50 AP + 0.30 precision@k + 0.20 precision@2k",
+  "seed": 2027,
+  "acceptance": "paired bootstrap lower bound of hits@50 gain > 0 and AP >= v1",
+  "configuration": {
+    "recent": [
+      12,
+      115,
+      70,
+      2,
+      "late",
+      true
+    ]
+  }
+}

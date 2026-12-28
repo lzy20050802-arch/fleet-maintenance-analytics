@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetCare · 工位调度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f3;color:#173637;font:15px/1.6 "Microsoft YaHei",sans-serif}
+header{background:#123738;color:#f4fbf7;padding:20px 0}main,.head{width:min(1120px,100% - 34px);margin:auto}.head,.controls,.stats,.legend,.line{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.head b{font:bold 21px Arial;letter-spacing:.05em}.head span{color:#c4e2dc;font-size:14px}
+h1{font-size:clamp(22px,3vw,33px);margin:26px 0 4px}p{margin:0 0 16px;color:#516867}h2{font-size:18px;margin:0 0 12px}
+select,button{font:inherit;border:1px solid #cad8d3;border-radius:7px;padding:8px;background:white;color:#123738;cursor:pointer;max-width:100%}
+button{background:#126c63;color:white;padding:8px 15px;border-color:#126c63}.controls label{font-size:14px}
+section{background:white;border:1px solid #dce4de;border-radius:14px;padding:20px;margin:16px 0}
+.stats div{flex:1;min-width:126px}strong{display:block;font:600 28px/1.6 Arial;color:#126c63}
+.scroll{overflow:auto}#grid{min-width:710px}.day{display:grid;grid-template-columns:95px 1fr;border-top:1px solid #d7e2e0;padding:8px 0}.lane{position:relative;height:32px;margin:3px 0;background:repeating-linear-gradient(90deg,#d6dfda 0 1px,#f1f5f4 1px 12.5%)}
+.job{position:absolute;text-align:center;border-radius:5px;line-height:32px;color:white;font:600 13px/32px Arial;white-space:nowrap;overflow:hidden;border-right:2px solid #fff}.A{background:#087d72}.B{background:#4565a2}.C{background:#a45226}
+.legend{gap:8px;justify-content:start;font-size:13px}.legend span{color:white;border-radius:5px;padding:3px 10px}
+.axis{display:flex;justify-content:space-between;margin:12px 0 6px 95px;color:#53716e;font:13px Arial}.name{font-size:13px;line-height:35px}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;white-space:nowrap}td,th{padding:10px 8px;border-bottom:1px solid #e4ebe7;text-align:right}td:first-child,th:first-child{text-align:left}th{color:#56706d}tr.active{background:#e6f5f0;font-weight:bold}
+footer{color:#536a66;font-size:13px;margin-bottom:28px}a{color:#0a695d}#res{color:#3b5856;border-top:1px solid #d7e2e0;padding-top:10px;margin:10px 0 0}
+@media print{header,button,.controls{display:none}.day{break-inside:avoid}*{print-color-adjust:exact}}
+</style>
+<header><div class="head"><b>FleetCare　/　03</b><span>车队运营研究　·　离线情景模拟</span></div></header>
+<main><h1>五日检修排程</h1><p>切换资源配置和调度策略，比较同一批车辆的工时、备件消耗和历史命中。每个工单标注车辆编号和技师代号。</p>
+<div class="controls"><label>批次　<select id="split"><option value="test">测试集</option><option value="validation">验证集</option></select></label>
+<label>资源　<select id="scene"></select></label><label>策略　<select id="method"><option value="milp">整数规划</option><option value="greedy">预期降幅优先</option><option value="density">单位工时优先</option></select></label><button id="save">导出当前工单</button></div>
+<section><div id="stats" class="stats"></div><p id="res"></p></section>
+<section><div class="line"><h2>工位与技师</h2><div class="legend"><span class="A">A · 2 小时</span><span class="B">B · 3 小时</span><span class="C">C · 4 小时</span></div></div>
+<div class="scroll"><div id="grid"></div></div></section>
+<section><h2>三种策略的回测</h2><div class="scroll"><table><thead><tr><th>策略</th><th>工单</th><th>工时</th><th>支出</th><th>预计降幅</th><th>回测降幅</th><th>紧急命中</th></tr></thead><tbody id="table"></tbody></table></div>
+<p style="margin-top:14px">预计降幅按 V1 模型概率计算，回测降幅用历史标签复算，均逐日折现。支出单独受预算约束。各项数值均不代表真实货币收益。</p></section>
+<footer>模拟工作日与数据集的相对时间单位无换算关系。技能、工时、备件、出勤均为假设。当前工作单不含真实维修标签，仅供分析演示。<br>
+<a href="../results/v3/test/sensitivity.csv">查看测试批次 30 组模拟对照</a>　<a href="../docs/workshop.json">资源配置</a></footer></main>
+<script>
+const db=__DISPATCH__, $=id=>document.getElementById(id),names={milp:"整数规划",greedy:"预期降幅优先",density:"单位工时优先"};
+let current;
+for(const r of db.test.summary.filter(r=>r.method==="milp"))$('scene').add(new Option(r.scenario_zh,r.scenario));
+function draw(){
+const split=$('split').value,scene=$('scene').value,method=$('method').value,group=db[split],rows=group.summary.filter(r=>r.scenario===scene),r=rows.find(r=>r.method===method);
+current=group.jobs.filter(j=>j.method===method&&j.scenario===scene);
+$('stats').innerHTML=[['已排 / 名额',r.scheduled+' / '+r.capacity],['工时 / 可配工时',r.hours+' / '+r.available_hours],['支出 / 预算',r.spend+' / '+r.budget],['紧急命中 / 已排',r.hits+' / '+r.scheduled]].map(([k,v])=>'<div>'+k+'<strong>'+v+'</strong></div>').join('');
+$('res').textContent=r.bays+' 个工位　·　'+r.staff+' 名轮班技师　·　A 件 '+r.used_a+' / '+r.stock_a+'　·　B 件 '+r.used_b+' / '+r.stock_b+'　·　紧急车总数 '+r.urgent_total;
+let grid='<div class="axis">'+Array.from({length:9},(_,i)=>'<span>'+(i+8)+':00</span>').join('')+'</div>';
+for(let day=1;day<=r.days;day++){
+let left='',right='';
+for(let bay=1;bay<=r.bays;bay++){
+left+='<div class="name">'+(bay===1?'第 '+day+' 天':'　')+'　#'+bay+'</div>';
+right+='<div class="lane">';
+for(const j of current.filter(j=>j.day===day&&j.bay===bay)){
+let title=j.start+':00–'+j.end+':00　'+j.job+' 类　风险 '+(100*j.risk).toFixed(1)+'%　支出 '+j.spend;
+right+='<div title="'+title+'" class="job '+j.job+'" style="left:'+((j.start-8)*12.5)+'%;width:'+(j.hours*12.5)+'%">'+j.vehicle_id+' · '+j.tech+'</div>'}
+right+='</div>'}
+grid+='<div class="day"><div>'+left+'</div><div>'+right+'</div></div>'}
+$('grid').innerHTML=grid;
+$('table').innerHTML=rows.map(v=>'<tr class="'+(v.method===method?'active':'')+'">'+[names[v.method],v.scheduled,v.hours,v.spend,v.objective.toFixed(1),v.realized.toFixed(1),v.hits].map(n=>'<td>'+n+'</td>').join('')+'</tr>').join('')}
+$('save').onclick=()=>{let keys=Object.keys(current[0]),csv=[keys.join(','),...current.map(j=>keys.map(k=>j[k]).join(','))].join('\r\n');
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));a.download=['FleetCare',$('split').value,$('scene').value,$('method').value].join('_')+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500)};
+for(let id of ['split','scene','method'])$(id).onchange=draw;draw();
+</script></html>

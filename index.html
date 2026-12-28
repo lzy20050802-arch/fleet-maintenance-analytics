@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FleetCare　车队检修决策</title>
+<style>
+:root{--ink:#113b38;--light:#ecf1ec;--muted:#486662;--green:#056c5f;--line:#d6dfd8;--gold:#ffcf72}
+*{box-sizing:border-box}body{margin:0;background:#f3f5f1;color:var(--ink);font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main,nav,footer{width:min(1130px,93%);margin:auto}nav,footer,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+nav{padding:22px 0}nav b{font-size:23px;letter-spacing:-1px}nav i{background:var(--green);padding:0 6px;border-radius:5px;margin-right:8px;color:white;font-style:normal}
+a{color:var(--green);text-underline-offset:4px}nav a,footer a{font-size:14px;margin-right:10px}
+.hero{display:grid;grid-template-columns:1.05fr 1fr;gap:5%;align-items:center;background:#103f3c;color:white;padding:clamp(24px,4vw,52px);border-radius:20px}
+small{font-weight:600;letter-spacing:.07em}.hero small{color:#b7e0cd}h1{font-size:clamp(28px,3.45vw,45px);letter-spacing:-.04em;margin:14px 0;line-height:1.31}
+p{color:var(--muted);margin:7px 0 14px}.hero p{color:#d2e6de;max-width:435px}.cta{display:inline-block;padding:11px 17px;background:var(--gold);font-weight:bold;text-decoration:none;color:#233e36;border-radius:8px;margin-top:9px}
+.panel{padding:22px;border:1px solid #5f8379;background:#194b47;border-radius:15px}.panel output{font-size:24px;color:var(--gold);font-weight:bold}input{width:100%;margin:20px 0;accent-color:var(--gold)}.meter{display:grid;grid-template-columns:65px 1fr 62px;gap:13px;align-items:center;margin:10px 0}.track{height:14px;border-radius:4px;background:#315c58;overflow:hidden}.track div{height:100%;background:#82d5c0;transition:width .2s}.track #new{background:var(--gold)}
+.panel p{font-size:13px;margin-top:20px;margin-bottom:0}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:white;border:1px solid var(--line);border-radius:15px;padding:22px}.card small{color:#58796d}.card a{font-weight:600}.card p{min-height:76px}.card h3{font-size:21px;margin:8px 0}
+h2{margin:28px 0 14px;font-size:22px}.detail{background:#e5ece5;border-radius:14px;padding:21px 24px;margin:20px 0}.detail h2{margin:0 0 6px}.detail p{margin:5px 0}footer{padding:4px 0 26px;font-size:13px;color:var(--muted)}a:focus-visible,input:focus-visible{outline:3px solid #db8934}
+@media(max-width:800px){.hero,.grid{grid-template-columns:1fr;gap:18px}.card p{min-height:0}.panel{padding:15px}nav a{font-size:13px}}
+</style></head><body>
+<nav><b><i>F</i>FleetCare</b><div><a href="README.md">项目说明</a><a href="docs/接入指南.md">接入指南</a><a href="docs/API.md">API 文档</a></div></nav>
+<main>
+<section class="hero"><div><small>车队运营分析　/　4.0.0</small><h1>只有 50 个检修名额，<br>哪些车应该先检查？</h1><p>用 151 万余条匿名运行记录评估近期维修风险，再把工时、技师技能和备件库存纳入五天的排班。</p><a class="cta" href="reports/五日检修排程.html">查看五日工位排程　→</a></div>
+<div class="panel"><div class="row"><label for="slots">测试批次 · 风险排序</label><output id="quota" for="slots">50 个名额</output></div><input id="slots" type="range" min="10" max="200" step="10" value="50" aria-label="检修名额">
+<div class="meter">V1 风险<div class="track"><div id="old"></div></div><b id="a"></b></div>
+<div class="meter">V2 风险<div class="track"><div id="new"></div></div><b id="b"></b></div>
+<p id="stat" aria-live="polite"></p><p>5,045 辆车，101 辆进入紧急窗口。两版共用同一测试批次，柱长按最多 25 辆命中绘制。</p></div></section>
+<h2>从读数到工单</h2>
+<div class="grid"><article class="card"><small>01　模型分析</small><h3>选出需要复核的车</h3><p>比较 9 种策略。50 个名额下，随机抽查平均命中约 1 辆，按预期代价降幅排序命中 8 辆。</p><a href="reports/检修评审.html">查看策略对比 →</a></article>
+<article class="card"><small>02　验证结果</small><h3>是否值得换模型？</h3><p>前 50 名各命中 7 辆，名单只重合 17 辆。模型差异的不确定性较大，因此保留 V1 默认方案。</p><a href="reports/第二阶段对比.html">比较两版名单 →</a></article>
+<article class="card"><small>03　资源调度</small><h3>怎样把 44 辆排到 50 辆？</h3><p>基准车间用尽 A 件。模拟增加 10 件后可排满 50 辆。实际是否值得采购仍需核算到货与库存成本。</p><a href="reports/五日检修排程.html">切换资源情景 →</a></article></div>
+<section class="detail"><h2>带自己的工单试排</h2><p>按 <a href="examples/work_orders.csv">工单模板</a> 填写车辆编号、工单类型和五类概率，再调整 <a href="examples/workshop.json">车间配置</a>。完成安装后，在 Windows 双击「自定义排程.cmd」。首次运行可以直接使用内置的 28 辆示例车。</p><p>原始读数预测、排程、分布监测与历史查询可用本地 API 调用。<a href="docs/部署与复现.md">安装与验收说明</a></p></section>
+</main><footer><span>Scania Component X v2　·　历史回测与模拟资源，未验证现场收益</span><a href="NOTICE.md">数据与许可说明</a></footer>
+<script>
+const data={"10": [2, 1], "20": [3, 1], "30": [5, 3], "40": [7, 5], "50": [7, 7], "60": [8, 8], "70": [9, 10], "80": [9, 10], "90": [11, 11], "100": [11, 12], "110": [11, 14], "120": [11, 17], "130": [12, 18], "140": [12, 20], "150": [12, 22], "160": [12, 22], "170": [12, 22], "180": [13, 22], "190": [14, 23], "200": [14, 23]}, get=id=>document.getElementById(id);
+function show(){let k=Number(get('slots').value),[v1,v2]=data[k];get('quota').textContent=k+' 个名额';
+get('a').textContent=v1+' 辆';get('b').textContent=v2+' 辆';get('old').style.width=4*v1+'%';get('new').style.width=4*v2+'%';
+get('stat').textContent='V2 '+(v1===v2?'与 V1 命中数相同':('比 V1 '+(v2>v1?'多':'少')+'命中 '+Math.abs(v2-v1)+' 辆'))+'，覆盖 '+(100*v2/101).toFixed(1)+'% 的紧急车。'}
+get('slots').oninput=show;show();
+</script></body></html>

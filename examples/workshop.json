@@ -1,0 +1,24 @@
+{
+  "id": "custom",
+  "title": "自定义车间",
+  "seed": 20261227,
+  "days": 3,
+  "shift_start": 8,
+  "shift_hours": 8,
+  "discount": 0.94,
+  "limit": 18,
+  "budget": 1950,
+  "stock_a": 14,
+  "stock_b": 10,
+  "bays": 2,
+  "staff": [
+    {"tech":"T01","skill":1,"days":[1,2,3]},
+    {"tech":"T02","skill":2,"days":[1,3]},
+    {"tech":"T03","skill":3,"days":[1,2,3]}
+  ],
+  "jobs": {
+    "A":{"share":0.45,"hours":2,"skill":1,"spend":90,"part_a":1,"part_b":0},
+    "B":{"share":0.35,"hours":3,"skill":2,"spend":150,"part_a":1,"part_b":1},
+    "C":{"share":0.20,"hours":4,"skill":3,"spend":235,"part_a":0,"part_b":2}
+  }
+}

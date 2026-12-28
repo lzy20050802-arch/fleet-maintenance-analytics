@@ -1,0 +1,19 @@
+{
+  "submitted": 28,
+  "scheduled": 15,
+  "unassigned": 13,
+  "objective": 4637.390592,
+  "hours": 39,
+  "spend": 1940,
+  "budget": 1950,
+  "used_a": 13,
+  "used_b": 9,
+  "baseline_objectives": {
+    "greedy": 4250.680039999999,
+    "density": 4605.023556
+  },
+  "status": "optimal",
+  "gap": 0.0,
+  "bound": 4637.390592000012,
+  "seconds": 0.06110110000008717
+}

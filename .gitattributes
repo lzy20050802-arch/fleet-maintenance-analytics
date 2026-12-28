@@ -1,0 +1,10 @@
+* text=auto
+*.cmd text eol=crlf
+*.py text eol=lf
+*.json text eol=lf
+*.csv -text
+models/v1.txt -text
+Dockerfile text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+

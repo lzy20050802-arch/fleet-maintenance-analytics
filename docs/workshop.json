@@ -1,0 +1,36 @@
+{
+  "seed": 20261227,
+  "days": 5,
+  "shift_start": 8,
+  "shift_hours": 8,
+  "discount": 0.94,
+  "limit": 50,
+  "budget": 5600,
+  "stock_a": 37,
+  "stock_b": 24,
+  "bays": 3,
+  "staff": [
+    {"tech":"T01","skill":1,"days":[1,2,3,4,5]},
+    {"tech":"T02","skill":1,"days":[1,2,3,4,5]},
+    {"tech":"T03","skill":2,"days":[1,2,3,4]},
+    {"tech":"T04","skill":3,"days":[1,2,4,5]}
+  ],
+  "jobs": {
+    "A":{"share":0.45,"hours":2,"skill":1,"spend":90,"part_a":1,"part_b":0},
+    "B":{"share":0.35,"hours":3,"skill":2,"spend":150,"part_a":1,"part_b":1},
+    "C":{"share":0.20,"hours":4,"skill":3,"spend":235,"part_a":0,"part_b":2}
+  },
+  "scenarios":[
+    {"id":"base","title":"基准车间"},
+    {"id":"budget_low","title":"预算减少 20%","budget":4480},
+    {"id":"budget_high","title":"预算增加 20%","budget":6720},
+    {"id":"fewer_bays","title":"停用一个工位","bays":2},
+    {"id":"extra_bay","title":"新增一个工位","bays":4},
+    {"id":"senior","title":"增派高级技师","add_senior":true},
+    {"id":"parts_a","title":"A 件增加 10 件","stock_a":47},
+    {"id":"parts_b","title":"B 件增加 10 件","stock_b":34},
+    {"id":"shortage","title":"B 件供应减半","stock_b":12},
+    {"id":"combined","title":"工位、人员、预算与备件同步扩充","bays":4,"add_senior":true,"budget":6720,"stock_a":47,"stock_b":34},
+    {"id":"uncapped","title":"同步扩充并放宽至 65 辆","bays":4,"add_senior":true,"budget":6720,"stock_a":47,"stock_b":34,"limit":65}
+  ]
+}
