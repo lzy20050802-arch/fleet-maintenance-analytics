@@ -1,5 +1,7 @@
 # FleetCare 4.0.0
 
+[Download release](https://github.com/lzy20050802-arch/fleet-maintenance-analytics/releases/latest) · [CI results](https://github.com/lzy20050802-arch/fleet-maintenance-analytics/actions/workflows/ci.yml)
+
 **Research release for local use.** Extract the full archive and open [index.html](index.html) offline. The Chinese-language dashboard and reports cover risk ranking, inspection capacity, five-day scheduling and batch monitoring. Start with [release checks](reports/发布验收.md) and [attribution](NOTICE.md).
 
 The default risk policy identified 7 of 101 urgent vehicles among 50 selections on a test fleet of 5,045. A second model improved average precision but tied at 7 hits on the reused test split. A simulated workshop allocated 44 jobs over 111 working hours. A field pilot is needed to establish operational value.

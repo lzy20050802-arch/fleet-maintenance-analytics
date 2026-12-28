@@ -302,4 +302,6 @@ with tab3:
         except (duckdb.Error, OSError, ValueError) as exc:
             st.warning(f"读取运行趋势失败：{exc}")
     else:
-        st.caption("当前使用发布版数据，未包含原始读数。完成本地全量复现后可查看单车运行趋势。")
+        st.caption(
+            "当前使用发布版数据，未包含原始读数。完成本地全量复现后可查看单车运行趋势。"
+        )

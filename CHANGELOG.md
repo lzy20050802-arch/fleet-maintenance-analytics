@@ -4,7 +4,8 @@
 
 - 引入 FastAPI 预测与排程接口，使用 SQLite 保存运行摘要。
 - 增加漂移监测，辅助核查输入数据与预测分布变化。
-- 增加 Docker、CI 和自动化复现流程。
+- 增加 Docker、CI 和自动化复现流程。Ubuntu 和 Docker Compose 已通过[远程验收](reports/发布验收.md)。
+- 重训比对在比较 JSON 时统一换行符，原生模型仍逐字节检查。
 
 ## 第三阶段
 

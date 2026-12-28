@@ -30,7 +30,15 @@ def verify(candidate):
         )
     print(f"Matched {len(paths)} result tables excluding solver runtimes")
     for name in ("models/v1.txt", "models/v1.json", "results/monitor.json"):
-        if (ROOT / name).read_bytes() != (candidate / name).read_bytes():
+        original, reproduced = ROOT / name, candidate / name
+        # Git checkouts can change JSON line endings across Windows and Linux.
+        if name.endswith(".json"):
+            matches = original.read_text(encoding="utf8") == reproduced.read_text(
+                encoding="utf8"
+            )
+        else:
+            matches = original.read_bytes() == reproduced.read_bytes()
+        if not matches:
             raise ValueError(f"{name} differs from the frozen reference")
         print(name, "identical")
 
